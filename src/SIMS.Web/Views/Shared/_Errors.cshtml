@@ -1,0 +1,12 @@
+@* Red box listing every validation message of the current form (model-level and field-level). *@
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert error">
+        <ul>
+            @foreach (var message in ViewData.ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).Distinct())
+            {
+                <li>@message</li>
+            }
+        </ul>
+    </div>
+}

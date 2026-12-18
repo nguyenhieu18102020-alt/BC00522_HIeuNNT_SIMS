@@ -1,0 +1,13 @@
+StudentId,FullName,DateOfBirth,Programme,Email,Status
+BC200001,Tran Thi Mai,2005-01-02,Software Engineering,mai.tt@student.sims.edu.vn,Active
+BC200002,Le Van Binh,2004-11-23,Information Systems,binh.lv@student.sims.edu.vn,Active
+BC200003,"Le, Hoang Minh",14/02/2005,computer science,minh.lh@student.sims.edu.vn,
+BC00522,Nguyen Ngoc Trung Hieu,2005-09-17,Software Engineering,bc00522@student.sims.edu.vn,Active
+BC200004,Pham Gia Huy,2005-02-30,Graphic Design,huy.pg@student.sims.edu.vn,Active
+BC200005,Vu Ngoc Lan,2005-06-01,Data Science,lan.vn@student.sims.edu.vn,Active
+BC200006,Do Hoang Phuc,2004-12-12,Business Computing,phuc.dh-at-student.sims.edu.vn,Active
+BC200002,Le Van Binh,2004-11-23,Information Systems,binh.lv@student.sims.edu.vn,Active
+BC200007,Bui Thanh Tam,2005-08-08,Software Engineering
+BC200008,,2005-03-03,Graphic Design,anon@student.sims.edu.vn,Active
+BC200009,Ngo Kim Lan,2027-04-04,Computer Science,lan.nk@student.sims.edu.vn,Active
+BC200010,Duong Quoc Viet,2003-10-10,Business Computing,viet.dq@student.sims.edu.vn,Suspended

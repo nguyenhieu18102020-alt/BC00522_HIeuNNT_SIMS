@@ -1,0 +1,43 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["Subtitle"] = "Overview of the data held in the CSV files";
+    var max = Math.Max(1, Model.ByProgramme.Values.DefaultIfEmpty(0).Max());
+}
+<div class="kpis">
+    <div class="kpi"><div class="label">Students</div><div class="value">@Model.Students.ToString("N0")</div><div class="note">students.csv</div></div>
+    <div class="kpi"><div class="label">Courses</div><div class="value">@Model.Courses.ToString("N0")</div><div class="note">courses.csv</div></div>
+    <div class="kpi"><div class="label">Enrolments</div><div class="value">@Model.Enrollments.ToString("N0")</div><div class="note">enrollments.csv</div></div>
+    <div class="kpi"><div class="label">Faculty</div><div class="value">@Model.Faculty.ToString("N0")</div><div class="note">faculty.csv</div></div>
+</div>
+
+<div class="grid-2 even">
+    <div class="card">
+        <div class="card-head"><div><h2>Students by programme</h2><div class="sub">Select a programme to list its students</div></div></div>
+        @foreach (var p in Model.ByProgramme)
+        {
+            <div class="bar-row">
+                <a asp-controller="Students" asp-action="Index" asp-route-programme="@p.Key">@p.Key</a>
+                <div class="bar-track"><div class="bar-fill" style="width:@((p.Value * 100.0 / max).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%"></div></div>
+                <div class="count">@p.Value.ToString("N0")</div>
+            </div>
+        }
+    </div>
+
+    <div class="card">
+        <div class="card-head"><div><h2>Recent activity</h2><div class="sub">From the audit log</div></div></div>
+        <ul class="feed">
+            @foreach (var e in Model.Recent)
+            {
+                <li>
+                    <span class="time">@e.Time.ToString("HH:mm:ss")</span>
+                    <span><b>@e.Actor</b> @e.Action<br /><span class="detail">@e.Details</span></span>
+                </li>
+            }
+            @if (Model.Recent.Count == 0)
+            {
+                <li><span></span><span class="muted">No activity yet.</span></li>
+            }
+        </ul>
+    </div>
+</div>

@@ -1,0 +1,56 @@
+@model MyViewModel
+@{
+    var s = Model.Student;
+    ViewData["Title"] = "Profile & results";
+    ViewData["Subtitle"] = $"{s.FullName} · {s.StudentId}";
+}
+@section Actions {
+    <a class="btn" asp-action="Transcript">Download transcript (CSV)</a>
+}
+
+<div class="grid-2">
+    <div class="card">
+        <div class="avatar">@(s.FullName.Split(' ').Last()[0])</div>
+        <h2>@s.FullName</h2>
+        <div class="mono muted">@s.StudentId</div>
+        <dl class="facts">
+            <div><dt>Programme</dt><dd>@s.Programme</dd></div>
+            <div><dt>Date of birth</dt><dd>@s.DateOfBirth.ToString("dd/MM/yyyy")</dd></div>
+            <div><dt>E-mail</dt><dd>@s.Email</dd></div>
+            <div><dt>Status</dt><dd><span class="badge @(s.Status == StudentStatus.Active ? "green" : "red")">@s.Status</span></dd></div>
+        </dl>
+    </div>
+    <div>
+        <partial name="_Transcript" model="Model.Transcript" />
+
+        <div class="card" style="margin-top:18px">
+            <div class="card-head">
+                <div><h2>Enrol in a course</h2><div class="sub">Courses of @s.Programme that you have not taken yet</div></div>
+            </div>
+            <div style="max-height:360px;overflow:auto">
+                <table>
+                    <tbody>
+                    @foreach (var c in Model.Available)
+                    {
+                        <tr>
+                            <td class="mono">@c.CourseCode</td>
+                            <td>@c.Title</td>
+                            <td class="num">@c.Credits credits</td>
+                            <td class="num">
+                                <form method="post" asp-action="Enroll">
+                                    <input type="hidden" name="courseCode" value="@c.CourseCode" />
+                                    <button type="submit" class="btn small">Enrol</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                    @if (Model.Available.Count == 0)
+                    {
+                        <tr><td class="empty">No other courses are available.</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

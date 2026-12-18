@@ -1,0 +1,60 @@
+@model AssignViewModel
+@{
+    ViewData["Title"] = "Assign to course";
+    ViewData["Subtitle"] = "Enrol a student in a course of the student's own programme";
+}
+
+@if (!string.IsNullOrEmpty(Model.Message))
+{
+    <div class="alert @(Model.Success ? "success" : "error")">
+        @Model.Message
+        @if (Model.Success && Model.Student is not null)
+        {
+            <a asp-controller="Students" asp-action="Details" asp-route-id="@Model.Student.StudentId">View transcript →</a>
+        }
+    </div>
+}
+
+<div class="grid-2 even">
+    <div class="card">
+        <div class="card-head"><div><h2>Enrolment</h2></div></div>
+        <form method="post">
+            <div class="field">
+                <label for="StudentId">Student ID</label>
+                <input type="text" id="StudentId" name="StudentId" value="@Model.StudentId" placeholder="BC00522" required style="width:100%" />
+            </div>
+            <div class="field" style="margin-top:14px">
+                <label for="CourseCode">Course</label>
+                <select id="CourseCode" name="CourseCode" style="width:100%">
+                    @foreach (var c in Model.Courses)
+                    {
+                        <option value="@c.CourseCode" selected="@(string.Equals(c.CourseCode, Model.CourseCode, StringComparison.OrdinalIgnoreCase))">@c.CourseCode — @c.Title</option>
+                    }
+                </select>
+                <div class="hint">Courses of the student's programme are listed first.</div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn primary">Assign</button>
+                <a class="btn" asp-action="Assign">Clear</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="card-head"><div><h2>Selected student</h2></div></div>
+        @if (Model.Student is { } s)
+        {
+            <h3>@s.FullName</h3>
+            <div class="mono muted">@s.StudentId</div>
+            <dl class="facts">
+                <div><dt>Programme</dt><dd>@s.Programme</dd></div>
+                <div><dt>E-mail</dt><dd>@s.Email</dd></div>
+                <div><dt>Status</dt><dd><span class="badge @(s.Status == StudentStatus.Active ? "green" : "red")">@s.Status</span></dd></div>
+            </dl>
+        }
+        else
+        {
+            <p class="muted">Enter a Student ID and press Assign. The student's details appear here.</p>
+        }
+    </div>
+</div>

@@ -1,0 +1,54 @@
+@model ReportViewModel
+@{
+    ViewData["Title"] = "Results report";
+    ViewData["Subtitle"] = $"{Model.Page.TotalCount:N0} students";
+    var query = new Dictionary<string, string?> { ["programme"] = Model.Programme, ["course"] = Model.Course, ["sort"] = Model.Sort };
+    var sorts = new[] { ("id", "Student ID"), ("name", "Name"), ("average", "Average (highest first)"), ("courses", "Number of courses") };
+}
+@section Actions {
+    <a class="btn primary" asp-action="Export" asp-route-programme="@Model.Programme" asp-route-course="@Model.Course" asp-route-sort="@Model.Sort">Export CSV</a>
+}
+
+<form method="get" class="toolbar">
+    <select name="programme">
+        <option value="">All programmes</option>
+        @foreach (var p in Programmes.All)
+        {
+            <option value="@p" selected="@(p == Model.Programme)">@p</option>
+        }
+    </select>
+    <input type="text" name="course" value="@Model.Course" placeholder="Course code, e.g. SE101" style="min-width:200px" />
+    <select name="sort">
+        @foreach (var (key, label) in sorts)
+        {
+            <option value="@key" selected="@(key == Model.Sort)">Sort: @label</option>
+        }
+    </select>
+    <button type="submit" class="btn">Apply</button>
+</form>
+
+<div class="table-card">
+    <table>
+        <thead>
+        <tr><th>Student ID</th><th>Full name</th><th>Programme</th><th class="num">Courses</th><th class="num">Graded</th><th class="num">Average</th></tr>
+        </thead>
+        <tbody>
+        @foreach (var r in Model.Page.Rows)
+        {
+            <tr>
+                <td class="mono">@r.StudentId</td>
+                <td>@r.FullName</td>
+                <td>@r.Programme</td>
+                <td class="num">@r.Courses</td>
+                <td class="num">@r.Graded</td>
+                <td class="num">@(r.Average?.ToString("0.00") ?? "—")</td>
+            </tr>
+        }
+        @if (Model.Page.Rows.Count == 0)
+        {
+            <tr><td colspan="6" class="empty">No students match the filters.</td></tr>
+        }
+        </tbody>
+    </table>
+    <partial name="_Pager" model="@(new PagerViewModel { Page = Model.Page.Page, TotalPages = Model.Page.TotalPages, TotalCount = Model.Page.TotalCount, PageSize = Model.Page.PageSize, Action = "Index", Query = query })" />
+</div>

@@ -1,0 +1,51 @@
+@model CourseListViewModel
+@{
+    ViewData["Title"] = "Courses";
+    ViewData["Subtitle"] = $"{Model.Courses.Count:N0} courses" + (string.IsNullOrEmpty(Model.Programme) ? "" : " in " + Model.Programme);
+}
+@section Actions {
+    <a class="btn" asp-action="Export" asp-route-programme="@Model.Programme">Export CSV</a>
+    <a class="btn primary" asp-action="Create">Add course</a>
+}
+
+<div class="tabs">
+    <a class="tab @(string.IsNullOrEmpty(Model.Programme) ? "active" : "")" asp-action="Index">All</a>
+    @foreach (var p in Programmes.All)
+    {
+        <a class="tab @(p == Model.Programme ? "active" : "")" asp-action="Index" asp-route-programme="@p">@p</a>
+    }
+</div>
+
+<div class="table-card">
+    <table>
+        <thead>
+        <tr><th>Code</th><th>Title</th><th>Programme</th><th class="num">Credits</th><th>Lecturer</th><th class="num">Enrolled</th><th></th></tr>
+        </thead>
+        <tbody>
+        @foreach (var r in Model.Courses)
+        {
+            <tr>
+                <td class="mono">@r.Course.CourseCode</td>
+                <td>@r.Course.Title</td>
+                <td>@r.Course.Programme</td>
+                <td class="num">@r.Course.Credits</td>
+                <td>@(r.LecturerName ?? "—")</td>
+                <td class="num">@r.EnrolledCount.ToString("N0")</td>
+                <td class="num">
+                    <div class="inline-form" style="justify-content:flex-end">
+                        <a asp-action="Edit" asp-route-id="@r.Course.CourseCode">Edit</a>
+                        <form method="post" asp-action="Delete" asp-route-id="@r.Course.CourseCode" asp-route-programme="@Model.Programme"
+                              data-confirm="Delete @r.Course.CourseCode and its @r.EnrolledCount enrolments?">
+                            <button type="submit" class="linklike" style="color:var(--red-ink)">Delete</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+        }
+        @if (Model.Courses.Count == 0)
+        {
+            <tr><td colspan="7" class="empty">No courses found.</td></tr>
+        }
+        </tbody>
+    </table>
+</div>

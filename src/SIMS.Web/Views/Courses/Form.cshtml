@@ -1,0 +1,49 @@
+@model CourseFormViewModel
+@{
+    ViewData["Title"] = Model.IsEdit ? "Edit course" : "Add course";
+    ViewData["Crumb"] = "<a href=\"/Courses\">Courses</a> / " + (Model.IsEdit ? Model.CourseCode : "New");
+}
+
+<div class="card" style="max-width:760px">
+    <partial name="_Errors" />
+    <form method="post">
+        <div class="form-grid">
+            <div class="field">
+                <label for="CourseCode">Course code</label>
+                <input type="text" id="CourseCode" name="CourseCode" value="@Model.CourseCode" placeholder="SE201" required readonly="@Model.IsEdit" />
+                <div class="hint">Letters followed by digits, for example SE201.</div>
+            </div>
+            <div class="field">
+                <label for="Credits">Credits</label>
+                <input type="number" id="Credits" name="Credits" value="@Model.Credits" min="1" max="@Course.MaxCredits" required />
+            </div>
+            <div class="field full">
+                <label for="Title">Title</label>
+                <input type="text" id="Title" name="Title" value="@Model.Title" required />
+            </div>
+            <div class="field">
+                <label for="Programme">Programme</label>
+                <select id="Programme" name="Programme">
+                    @foreach (var p in Programmes.All)
+                    {
+                        <option value="@p" selected="@(p == Model.Programme)">@p</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="StaffId">Lecturer</label>
+                <select id="StaffId" name="StaffId">
+                    <option value="">— not assigned —</option>
+                    @foreach (var f in Model.Lecturers)
+                    {
+                        <option value="@f.StaffId" selected="@(f.StaffId == Model.StaffId)">@f.FullName (@f.StaffId)</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn primary">@(Model.IsEdit ? "Save changes" : "Add course")</button>
+            <a class="btn" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>

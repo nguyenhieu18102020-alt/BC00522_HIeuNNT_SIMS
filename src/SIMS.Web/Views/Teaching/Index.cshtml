@@ -1,0 +1,30 @@
+@model TeachingIndexViewModel
+@{
+    ViewData["Title"] = "My classes";
+    ViewData["Subtitle"] = $"{Model.Courses.Count} courses that you teach";
+}
+
+<div class="table-card">
+    <table>
+        <thead>
+        <tr><th>Code</th><th>Title</th><th>Programme</th><th class="num">Credits</th><th class="num">Students</th><th></th></tr>
+        </thead>
+        <tbody>
+        @foreach (var r in Model.Courses)
+        {
+            <tr>
+                <td class="mono"><a asp-action="Class" asp-route-id="@r.Course.CourseCode">@r.Course.CourseCode</a></td>
+                <td>@r.Course.Title</td>
+                <td>@r.Course.Programme</td>
+                <td class="num">@r.Course.Credits</td>
+                <td class="num">@r.EnrolledCount.ToString("N0")</td>
+                <td class="num"><a class="btn small" asp-action="Class" asp-route-id="@r.Course.CourseCode">Open class</a></td>
+            </tr>
+        }
+        @if (Model.Courses.Count == 0)
+        {
+            <tr><td colspan="6" class="empty">You are not assigned to any course.</td></tr>
+        }
+        </tbody>
+    </table>
+</div>

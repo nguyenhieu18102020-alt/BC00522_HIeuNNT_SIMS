@@ -1,0 +1,19 @@
+@model PagerViewModel
+@{
+    string Link(int page)
+    {
+        var values = new RouteValueDictionary();
+        foreach (var kv in Model.Query) if (!string.IsNullOrEmpty(kv.Value)) values[kv.Key] = kv.Value;
+        values["page"] = page;
+        return Url.Action(Model.Action, values)!;
+    }
+    var first = Model.TotalCount == 0 ? 0 : (Model.Page - 1) * Model.PageSize + 1;
+    var last = Math.Min(Model.TotalCount, Model.Page * Model.PageSize);
+}
+<div class="pager">
+    <div>Showing @first.ToString("N0")–@last.ToString("N0") of @Model.TotalCount.ToString("N0") · page @Model.Page of @Model.TotalPages.ToString("N0")</div>
+    <div class="links">
+        <a class="btn small @(Model.Page <= 1 ? "off" : "")" href="@Link(Math.Max(1, Model.Page - 1))">← Previous</a>
+        <a class="btn small @(Model.Page >= Model.TotalPages ? "off" : "")" href="@Link(Math.Min(Model.TotalPages, Model.Page + 1))">Next →</a>
+    </div>
+</div>

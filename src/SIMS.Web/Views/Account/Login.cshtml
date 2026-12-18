@@ -1,0 +1,48 @@
+@model LoginViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign in · SIMS</title>
+    <link rel="stylesheet" href="~/css/sims.css" />
+</head>
+<body>
+<div class="login-wrap">
+    <div class="card login-card">
+        <div class="brand">
+            <div class="logo">S</div>
+            <div>
+                <div class="brand-name">SIMS</div>
+                <div class="brand-sub">Student Information Management System</div>
+            </div>
+        </div>
+
+        <h2 style="margin-bottom:14px">Sign in</h2>
+        <partial name="_Errors" />
+
+        <form method="post" asp-controller="Account" asp-action="Login">
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div class="field">
+                <label for="Username">Username</label>
+                <input type="text" id="Username" name="Username" value="@Model.Username" autocomplete="username" autofocus />
+            </div>
+            <div class="field">
+                <label for="Password">Password</label>
+                <input type="password" id="Password" name="Password" autocomplete="current-password" />
+            </div>
+            <button type="submit" class="btn primary">Sign in</button>
+        </form>
+
+        <p class="demo">
+            Demonstration accounts: <span class="mono">admin / Admin@123</span>,
+            <span class="mono">nhuom.tv / Faculty@123</span>,
+            <span class="mono">bc00522 / Student@123</span>
+        </p>
+    </div>
+</div>
+</body>
+</html>

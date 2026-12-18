@@ -1,0 +1,48 @@
+@model Transcript
+@{
+    var gpaLabel = "GPA (" + Model.Strategy.Label.ToUpperInvariant() + ")";
+}
+<div class="kpis">
+    <div class="kpi">
+        <div class="label">@gpaLabel</div>
+        <div class="value">@(Model.Gpa is { } gpa ? gpa.ToString("0.00") : "—")</div>
+        <div class="note">out of @Model.Strategy.MaxPoints.ToString("0")</div>
+    </div>
+    <div class="kpi">
+        <div class="label">Courses</div>
+        <div class="value">@Model.CourseCount</div>
+        <div class="note">@Model.GradedCount graded</div>
+    </div>
+    <div class="kpi">
+        <div class="label">Credits earned</div>
+        <div class="value">@Model.CreditsEarned</div>
+        <div class="note">pass mark @StudentService.PassMark.ToString("0.0")</div>
+    </div>
+</div>
+
+<div class="table-card">
+    <table>
+        <thead>
+        <tr><th>Course</th><th>Title</th><th class="num">Credits</th><th class="num">Grade</th><th class="num">Points</th><th>Result</th></tr>
+        </thead>
+        <tbody>
+        @foreach (var l in Model.Lines)
+        {
+            <tr>
+                <td class="mono">@l.CourseCode</td>
+                <td>@l.Title</td>
+                <td class="num">@l.Credits</td>
+                <td class="num">@(l.Grade?.ToString("0.0") ?? "—")</td>
+                <td class="num">@(l.Points?.ToString("0.0") ?? "—")</td>
+                <td>
+                    <span class="badge @(l.Result == "Passed" ? "green" : l.Result == "Failed" ? "red" : "grey")">@l.Result</span>
+                </td>
+            </tr>
+        }
+        @if (Model.Lines.Count == 0)
+        {
+            <tr><td colspan="6" class="empty">No enrolments yet.</td></tr>
+        }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,94 @@
+@{
+    var controller = (ViewContext.RouteData.Values["controller"] as string) ?? "";
+    var action = (ViewContext.RouteData.Values["action"] as string) ?? "";
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var isAdmin = User.IsInRole(Roles.Administrator);
+    var isFaculty = User.IsInRole(Roles.Faculty);
+    var isStudent = User.IsInRole(Roles.Student);
+    string Active(bool on) => on ? "active" : "";
+    var crumb = ViewData["Crumb"] as string;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · SIMS</title>
+    <link rel="stylesheet" href="~/css/sims.css" />
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="logo">S</div>
+            <div>
+                <div class="brand-name">SIMS</div>
+                <div class="brand-sub">Student Information</div>
+            </div>
+        </div>
+
+        @if (signedIn)
+        {
+            <div class="nav-label">@(isAdmin ? "ADMINISTRATION" : isFaculty ? "TEACHING" : "MY STUDIES")</div>
+            <nav class="nav">
+                @if (isAdmin)
+                {
+                    <a class="@Active(controller == "Home")" asp-controller="Home" asp-action="Index">Dashboard</a>
+                    <a class="@Active(controller == "Students")" asp-controller="Students" asp-action="Index">Students</a>
+                    <a class="@Active(controller == "Courses" && action != "Assign")" asp-controller="Courses" asp-action="Index">Courses</a>
+                    <a class="@Active(controller == "Courses" && action == "Assign")" asp-controller="Courses" asp-action="Assign">Assign to course</a>
+                    <a class="@Active(controller == "Reports")" asp-controller="Reports" asp-action="Index">Reports</a>
+                    <a class="@Active(controller == "Data")" asp-controller="Data" asp-action="Index">Data (CSV)</a>
+                }
+                @if (isFaculty)
+                {
+                    <a class="@Active(controller == "Teaching")" asp-controller="Teaching" asp-action="Index">My classes</a>
+                    <a class="@Active(controller == "Reports")" asp-controller="Reports" asp-action="Index">Reports</a>
+                }
+                @if (isStudent)
+                {
+                    <a class="@Active(controller == "My")" asp-controller="My" asp-action="Index">Profile &amp; results</a>
+                }
+            </nav>
+            <div class="sidebar-foot">
+                Signed in as <b>@User.Identity!.Name</b><br />
+                @User.RoleName()<br />
+                <form asp-controller="Account" asp-action="Logout" method="post" style="margin-top:8px">
+                    <button type="submit" class="linklike">Sign out</button>
+                </form>
+            </div>
+        }
+    </aside>
+
+    <main class="main">
+        @if (!string.IsNullOrEmpty(crumb))
+        {
+            <div class="crumb">@Html.Raw(crumb)</div>
+        }
+        <header class="page-head">
+            <div>
+                <h1>@ViewData["Title"]</h1>
+                @if (ViewData["Subtitle"] is string subtitle)
+                {
+                    <div class="sub">@subtitle</div>
+                }
+            </div>
+            <div class="actions">@await RenderSectionAsync("Actions", required: false)</div>
+        </header>
+
+        @if (TempData["Success"] is string ok)
+        {
+            <div class="alert success">@ok</div>
+        }
+        @if (TempData["Error"] is string error)
+        {
+            <div class="alert error">@error</div>
+        }
+
+        @RenderBody()
+    </main>
+</div>
+<script src="~/js/site.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

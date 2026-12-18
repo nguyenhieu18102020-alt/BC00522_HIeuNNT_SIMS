@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The tests use a tiny runner written for this project (Framework/), so the solution builds and the
+    tests run without downloading xUnit, Moq or any other NuGet package:
+        dotnet run -c Release --project tests/SIMS.Tests
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SIMS.Domain\SIMS.Domain.csproj" />
+    <ProjectReference Include="..\..\src\SIMS.Application\SIMS.Application.csproj" />
+    <ProjectReference Include="..\..\src\SIMS.Infrastructure\SIMS.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

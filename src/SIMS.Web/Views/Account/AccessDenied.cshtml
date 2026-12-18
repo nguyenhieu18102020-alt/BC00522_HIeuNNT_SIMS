@@ -1,0 +1,13 @@
+@model AccessDeniedViewModel
+@{
+    ViewData["Title"] = "Access denied";
+}
+<div class="card denied">
+    <div class="code">403</div>
+    <h2>You are not allowed to open this page</h2>
+    <p class="muted">
+        Your role <b>@Model.Role</b> does not have permission for <span class="mono">@Model.Path</span>.
+        The attempt has been refused by the server.
+    </p>
+    <p><a class="btn primary" asp-controller="Home" asp-action="Index">Go to my start page</a></p>
+</div>

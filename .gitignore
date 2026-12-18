@@ -1,0 +1,6 @@
+bin/
+obj/
+.vs/
+*.user
+# CSV data is generated at first start-up
+src/SIMS.Web/App_Data/

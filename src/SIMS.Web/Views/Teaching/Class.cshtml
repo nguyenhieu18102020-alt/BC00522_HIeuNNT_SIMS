@@ -1,0 +1,41 @@
+@model ClassViewModel
+@{
+    var c = Model.Course;
+    ViewData["Title"] = $"{c.CourseCode} — {c.Title}";
+    ViewData["Crumb"] = "<a href=\"/Teaching\">My classes</a> / " + c.CourseCode;
+    ViewData["Subtitle"] = $"{Model.Rows.Count:N0} students · {c.Credits} credits · {c.Programme}";
+}
+@section Actions {
+    <a class="btn" asp-action="Export" asp-route-id="@c.CourseCode">Download class list (CSV)</a>
+}
+
+<div class="table-card">
+    <table>
+        <thead>
+        <tr><th>Student ID</th><th>Full name</th><th>Enrolled on</th><th class="num">Grade</th><th>Enter grade (0–10)</th></tr>
+        </thead>
+        <tbody>
+        @foreach (var r in Model.Rows)
+        {
+            <tr>
+                <td class="mono">@r.Enrollment.StudentId</td>
+                <td>@(r.Student?.FullName ?? "—")</td>
+                <td>@r.Enrollment.EnrolledOn.ToString("dd/MM/yyyy")</td>
+                <td class="num">@(r.Enrollment.Grade?.ToString("0.0") ?? "—")</td>
+                <td>
+                    <form method="post" asp-action="SaveGrade" class="inline-form">
+                        <input type="hidden" name="courseCode" value="@c.CourseCode" />
+                        <input type="hidden" name="enrollmentId" value="@r.Enrollment.EnrollmentId" />
+                        <input type="number" name="grade" min="0" max="10" step="0.1" value="@(r.Enrollment.Grade?.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture))" />
+                        <button type="submit" class="btn small">Save</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        @if (Model.Rows.Count == 0)
+        {
+            <tr><td colspan="5" class="empty">No students are enrolled yet.</td></tr>
+        }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,30 @@
+@model StudentDetailsViewModel
+@{
+    var s = Model.Student;
+    ViewData["Title"] = s.FullName;
+    ViewData["Crumb"] = "<a href=\"/Students\">Students</a> / " + s.StudentId;
+}
+@section Actions {
+    <a class="btn" asp-controller="Courses" asp-action="Assign" asp-route-studentId="@s.StudentId">Assign to course</a>
+    <a class="btn primary" asp-action="Edit" asp-route-id="@s.StudentId">Edit</a>
+}
+
+<div class="grid-2">
+    <div class="card">
+        <div class="avatar">@(s.FullName.Split(' ').Last()[0])</div>
+        <h2>@s.FullName</h2>
+        <div class="mono muted">@s.StudentId</div>
+        <div style="margin-top:8px">
+            <span class="badge @(s.Status == StudentStatus.Active ? "green" : s.Status == StudentStatus.Suspended ? "red" : "grey")">@s.Status</span>
+        </div>
+        <dl class="facts">
+            <div><dt>Programme</dt><dd>@s.Programme</dd></div>
+            <div><dt>Date of birth</dt><dd>@s.DateOfBirth.ToString("dd/MM/yyyy")</dd></div>
+            <div><dt>E-mail</dt><dd>@s.Email</dd></div>
+            <div><dt>Username</dt><dd class="mono">@StudentService.UsernameFor(s.StudentId)</dd></div>
+        </dl>
+    </div>
+    <div>
+        <partial name="_Transcript" model="Model.Transcript" />
+    </div>
+</div>

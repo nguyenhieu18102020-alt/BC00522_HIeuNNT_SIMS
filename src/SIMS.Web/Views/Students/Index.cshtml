@@ -1,0 +1,52 @@
+@model StudentListViewModel
+@{
+    ViewData["Title"] = "Students";
+    ViewData["Subtitle"] = $"{Model.Result.TotalCount:N0} students match";
+    var query = new Dictionary<string, string?> { ["term"] = Model.Term, ["programme"] = Model.Programme };
+}
+@section Actions {
+    <a class="btn" asp-action="Export" asp-route-programme="@Model.Programme" asp-route-term="@Model.Term">Export CSV</a>
+    <a class="btn primary" asp-action="Create">Register student</a>
+}
+
+<form method="get" class="toolbar">
+    <input type="text" name="term" value="@Model.Term" placeholder="Search by ID, name or e-mail" />
+    <select name="programme">
+        <option value="">All programmes</option>
+        @foreach (var p in Programmes.All)
+        {
+            <option value="@p" selected="@(p == Model.Programme)">@p</option>
+        }
+    </select>
+    <button type="submit" class="btn">Search</button>
+    @if (!string.IsNullOrEmpty(Model.Term) || !string.IsNullOrEmpty(Model.Programme))
+    {
+        <a href="@Url.Action("Index")">Clear</a>
+    }
+</form>
+
+<div class="table-card">
+    <table>
+        <thead>
+        <tr><th>Student ID</th><th>Full name</th><th>Programme</th><th>E-mail</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+        @foreach (var s in Model.Result.Items)
+        {
+            <tr>
+                <td class="mono"><a asp-action="Details" asp-route-id="@s.StudentId">@s.StudentId</a></td>
+                <td>@s.FullName</td>
+                <td>@s.Programme</td>
+                <td>@s.Email</td>
+                <td><span class="badge @(s.Status == StudentStatus.Active ? "green" : s.Status == StudentStatus.Suspended ? "red" : "grey")">@s.Status</span></td>
+                <td class="num"><a asp-action="Edit" asp-route-id="@s.StudentId">Edit</a></td>
+            </tr>
+        }
+        @if (Model.Result.Items.Count == 0)
+        {
+            <tr><td colspan="6" class="empty">No students found.</td></tr>
+        }
+        </tbody>
+    </table>
+    <partial name="_Pager" model="@(new PagerViewModel { Page = Model.Result.Page, TotalPages = Model.Result.TotalPages, TotalCount = Model.Result.TotalCount, PageSize = Model.Result.PageSize, Action = "Index", Query = query })" />
+</div>

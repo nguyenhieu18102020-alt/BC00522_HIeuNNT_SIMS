@@ -1,0 +1,121 @@
+@model DataViewModel
+@using SIMS.Application.DataExchange
+@{
+    ViewData["Title"] = "Data (CSV)";
+    ViewData["Subtitle"] = "Import students, export tables and measure the CSV storage";
+    string Ms(double v) => v >= 10 ? v.ToString("0.0") + " ms" : v.ToString("0.00") + " ms";
+}
+
+<div class="grid-2 even">
+    <div class="card">
+        <div class="card-head"><div><h2>Import students</h2>
+            <div class="sub">Header: <span class="mono">StudentId,FullName,DateOfBirth,Programme,Email,Status</span></div></div></div>
+        <form method="post" asp-action="Import" enctype="multipart/form-data">
+            <div class="field"><input type="file" name="file" accept=".csv,text/csv" required /></div>
+            <label style="font-weight:500;margin-top:12px">
+                <input type="checkbox" name="validateOnly" value="true" /> Validate only (do not save)
+            </label>
+            <div class="form-actions"><button type="submit" class="btn primary">Upload and import</button></div>
+        </form>
+        <p class="hint">Dates may be written yyyy-MM-dd or dd/MM/yyyy. The status column may be empty (Active).
+            Files saved by Excel (with a byte-order mark) are accepted.</p>
+    </div>
+
+    <div class="card">
+        <div class="card-head"><div><h2>Export tables</h2><div class="sub">UTF-8 with BOM, opens correctly in Excel</div></div></div>
+        <div class="stack">
+            <div>
+                <b>Students</b><br />
+                <a class="btn small" asp-action="ExportStudents">All</a>
+                @foreach (var p in Programmes.All)
+                {
+                    <a class="btn small" asp-action="ExportStudents" asp-route-programme="@p">@p</a>
+                }
+            </div>
+            <div><b>Courses</b><br /><a class="btn small" asp-action="ExportCourses">All courses</a></div>
+            <div>
+                <b>Results report</b><br />
+                <a class="btn small" asp-action="ExportResults">All</a>
+                @foreach (var p in Programmes.All)
+                {
+                    <a class="btn small" asp-action="ExportResults" asp-route-programme="@p">@p</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.Import is { } import)
+{
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <h2>@(import.DryRun ? "Validation result" : "Import result") — @Model.FileName</h2>
+                <div class="sub">
+                    @import.TotalRows.ToString("N0") data rows read in @import.ElapsedMs ms.
+                    @(import.DryRun
+                        ? "Validate only: nothing was saved."
+                        : "Valid rows were saved to students.csv in one write; rejected rows were skipped.")
+                </div>
+            </div>
+            <div class="stat-pair">
+                <div class="stat ok"><div class="n">@import.Imported.ToString("N0")</div><div class="l">@(import.DryRun ? "Valid" : "Imported")</div></div>
+                <div class="stat bad"><div class="n">@import.Rejected.ToString("N0")</div><div class="l">Rejected</div></div>
+            </div>
+        </div>
+        @if (import.Errors.Count > 0)
+        {
+            <div class="table-card">
+                <table>
+                    <thead><tr><th>Line</th><th>Student ID</th><th>Reason</th></tr></thead>
+                    <tbody>
+                    @foreach (var e in import.Errors.Take(200))
+                    {
+                        <tr><td class="mono">@e.LineNumber</td><td class="mono">@e.StudentId</td><td>@e.Message</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            @if (import.Errors.Count > 200)
+            {
+                <p class="hint">Only the first 200 errors are shown.</p>
+            }
+        }
+    </div>
+}
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Measured times</h2>
+            <div class="sub">median of 3 runs after one warm-up · @BuildInfo.Configuration · @BuildInfo.CpuCores CPU cores · @BuildInfo.Runtime</div>
+        </div>
+        <form method="post" asp-action="Benchmark">
+            <button type="submit" class="btn">Run measurements</button>
+        </form>
+    </div>
+
+    @if (Model.Benchmark is { } b)
+    {
+        <div class="table-card">
+            <table>
+                <thead><tr><th>Operation</th><th>What is measured</th><th class="num">Rows</th><th class="num">Time</th></tr></thead>
+                <tbody>
+                @foreach (var r in b.Rows)
+                {
+                    <tr><td><b>@r.Operation</b></td><td class="muted">@r.What</td><td class="num">@r.Rows.ToString("N0")</td><td class="num mono">@Ms(r.Milliseconds)</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <div class="mem">
+            <div><div class="v">@b.IndexMb.ToString("0.0") MB</div><div class="l">students.csv as StudentId → offset index</div></div>
+            <div><div class="v">@b.StudentListMb.ToString("0.0") MB</div><div class="l">students.csv fully loaded as List&lt;Student&gt;</div></div>
+            <div><div class="v">@b.EnrollmentsMb.ToString("0.0") MB</div><div class="l">enrollments.csv with two lookups</div></div>
+        </div>
+    }
+    else
+    {
+        <p class="muted">Press “Run measurements” to time the main file operations on the current data. It takes a few seconds.</p>
+    }
+</div>

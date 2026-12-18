@@ -1,0 +1,57 @@
+@model StudentFormViewModel
+@{
+    ViewData["Title"] = Model.IsEdit ? "Edit student" : "Register student";
+    ViewData["Crumb"] = "<a href=\"/Students\">Students</a> / " + (Model.IsEdit ? Model.StudentId : "New");
+    ViewData["Subtitle"] = Model.IsEdit ? null : "A login account is created automatically for the new student";
+}
+
+<div class="card" style="max-width:760px">
+    <partial name="_Errors" />
+    <form method="post">
+        <div class="form-grid">
+            <div class="field">
+                <label for="StudentId">Student ID</label>
+                <input type="text" id="StudentId" name="StudentId" value="@Model.StudentId" placeholder="BC100001" required maxlength="14" readonly="@Model.IsEdit" />
+                <div class="hint">Letters followed by digits, for example BC00522.</div>
+            </div>
+            <div class="field">
+                <label for="FullName">Full name</label>
+                <input type="text" id="FullName" name="FullName" value="@Model.FullName" required maxlength="100" />
+            </div>
+            <div class="field">
+                <label for="DateOfBirth">Date of birth</label>
+                <input type="date" id="DateOfBirth" name="DateOfBirth" value="@(Model.DateOfBirth?.ToString("yyyy-MM-dd"))" required />
+            </div>
+            <div class="field">
+                <label for="Email">E-mail</label>
+                <input type="email" id="Email" name="Email" value="@Model.Email" required />
+            </div>
+            <div class="field">
+                <label for="Programme">Programme</label>
+                <select id="Programme" name="Programme">
+                    @foreach (var p in Programmes.All)
+                    {
+                        <option value="@p" selected="@(p == Model.Programme)">@p</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="Status">Status</label>
+                <select id="Status" name="Status">
+                    @foreach (var s in Enum.GetValues<StudentStatus>())
+                    {
+                        <option value="@s" selected="@(s == Model.Status)">@s</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn primary">@(Model.IsEdit ? "Save changes" : "Register student")</button>
+            <a class="btn" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
